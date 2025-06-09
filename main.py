@@ -1,0 +1,31 @@
+from fastapi import FastAPI
+from pydantic import BaseModel
+from GraphInputDTO import GraphInputDTO
+from graph_logic import run_graph
+from SessionStore import session_store
+from SessionStore import get_or_create_session
+import uuid
+
+
+
+app = FastAPI()
+
+class InputPrompt(BaseModel):
+    prompt: str
+    
+
+@app.post("/generate/")
+async def generate(input_data:  GraphInputDTO):
+    print("controller running with", input_data.prompt)
+    try:
+        result = run_graph(input_data)
+        return {"response": result}
+    except Exception as e:
+        return {"error": str(e)}
+    
+@app.get("/session")
+async def session():
+      response = get_or_create_session( str(uuid.uuid4()))
+      return {"session": response}
+
+
